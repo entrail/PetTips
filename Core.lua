@@ -37,6 +37,8 @@ local defaults = {
     grimoireTooltips = true,   -- known/missing hints on grimoire item tooltips
     mobLines = 10,             -- teaching mobs listed per ability tooltip
     craftPanel = false,        -- missing-ranks panel next to Beast Training
+    petCheer = true,           -- cheer + custom emote on pet level-up (PetCheer.lua)
+    abilityHints = true,       -- better-rank hints when the pet uses an ability (AbilityHints.lua)
     hiddenAbilities = {},      -- abilityKey -> true: hidden from all lists
     tameLog = {},              -- npcId -> what a freshly tamed beast knew (TameLog.lua)
 }

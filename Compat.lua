@@ -172,6 +172,27 @@ function api.IsBeastTrainingTrainer()
 end
 
 ------------------------------------------------------------------------
+-- Emotes / chat
+------------------------------------------------------------------------
+
+-- DoEmote(token, target) was replaced by C_ChatInfo.PerformEmote on
+-- Classic Era 1.15.9, TBC Anniversary 2.5.6 and Forever. Resolved per call.
+function api.PerformEmote(token, target)
+    if C_ChatInfo and C_ChatInfo.PerformEmote then
+        return C_ChatInfo.PerformEmote(token, target)
+    end
+    return DoEmote(token, target)
+end
+
+-- custom emote ("/e text"); the Retail engine moved SendChatMessage to C_ChatInfo
+function api.SendEmoteText(text)
+    if C_ChatInfo and C_ChatInfo.SendChatMessage then
+        return C_ChatInfo.SendChatMessage(text, "EMOTE")
+    end
+    return SendChatMessage(text, "EMOTE")
+end
+
+------------------------------------------------------------------------
 -- Events / secret values
 ------------------------------------------------------------------------
 

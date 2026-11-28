@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.6.0 (2026-11-28)
+
+- **Pet level-up cheer** (hunters, on by default - switch it off under
+  Settings -> AddOns -> PetTips -> "Cheer when your pet levels up"): when your pet reaches a
+  new level, your character cheers and then emotes
+  "cheers for <pet> on reaching level <N>!". Your current target is left
+  alone, and it waits until combat has ended. The custom line follows
+  your client language. The game only lets addons send chat text on a
+  key press, so the line goes out with your next key press after the
+  cheer. `/pettips cheertest` tries it with your current pet.
+
+- **Better-rank hints for pet abilities** (hunters, on by default -
+  Settings -> AddOns -> PetTips -> "Hint at better ranks when your pet
+  uses an ability"): when your pet uses an ability, a chat line tells you
+  about a higher rank its level allows - one it already knows, one you
+  can teach it now at Beast Training (with the TP cost), one a pet
+  trainer sells, or one you learn by taming a beast (naming the closest
+  beast to tame). At most once every 10 minutes per ability.
+
 ## v1.5.0 (2026-11-24)
 
 - **WoW: Forever support** (client 1.60.1): the addon now loads on

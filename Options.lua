@@ -76,6 +76,38 @@ ns.OnInit(function()
             L["Attach a panel to the right of the Beast Training window listing the ranks your current pet is still missing, with the same colors and tooltips as the training list."])
     end
 
+    AddHeader(L["Pet Level-Up"])
+
+    do
+        local setting = Settings.RegisterAddOnSetting(
+            category,
+            "PetTips_PetCheer",
+            "petCheer",
+            ns.db,
+            Settings.VarType.Boolean,
+            L["Cheer when your pet levels up"],
+            true
+        )
+        Settings.CreateCheckbox(category, setting,
+            L["When your hunter pet reaches a new level, your character cheers (the standard emote, aimed at no one, so your target stays as it is) and then sends a custom emote naming the pet and its new level. Waits until combat has ended. The game only lets addons send chat text on a key press or click, so the custom emote goes out with your next key press."])
+    end
+
+    AddHeader(L["Pet Abilities"])
+
+    do
+        local setting = Settings.RegisterAddOnSetting(
+            category,
+            "PetTips_AbilityHints",
+            "abilityHints",
+            ns.db,
+            Settings.VarType.Boolean,
+            L["Hint at better ranks when your pet uses an ability"],
+            true
+        )
+        Settings.CreateCheckbox(category, setting,
+            L["When your hunter pet uses an ability, a chat line tells you about a higher rank its level allows: one it already knows (old rank on its bar), one you can teach it now at Beast Training, one a pet trainer sells, or one you learn by taming a beast (naming a beast to tame). At most once every 10 minutes per ability. Trainer and taming hints start after you opened Beast Training once."])
+    end
+
     AddHeader(L["Beast Tooltips"])
 
     do
@@ -149,6 +181,9 @@ SlashCmdList.PETTIPS = function(msg)
         return
     elseif cmd == "list" then
         if ns.TrainingListDebug then ns.TrainingListDebug() end
+        return
+    elseif cmd == "cheertest" then
+        if ns.PetCheerTest then ns.PetCheerTest() end
         return
     elseif cmd == "tamelog" then
         if ns.TameLogDebug then ns.TameLogDebug() end

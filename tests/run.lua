@@ -40,7 +40,7 @@ local function tocFiles(flavor, plainToc)
             files[#files + 1] = "Data/Forever/" .. f .. ".lua"
         end
     end
-    for _, f in ipairs({ "KnownTraining.lua", "TameLog.lua", "TrainingList.lua",
+    for _, f in ipairs({ "KnownTraining.lua", "TameLog.lua", "PetCheer.lua", "AbilityHints.lua", "TrainingList.lua",
         "BeastTooltips.lua", "Options.lua" }) do
         files[#files + 1] = f
         -- the Forever book host: PetTips_Camelot.toc and PetTips.toc only
@@ -116,6 +116,8 @@ local SUITE_FILES = {
     "test_knowntraining.lua",
     "test_beasttooltips.lua",
     "test_forever.lua",
+    "test_petcheer.lua",
+    "test_abilityhints.lua",
     "test_locales.lua",
 }
 for _, s in ipairs(SUITE_FILES) do
