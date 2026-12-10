@@ -128,7 +128,7 @@ test("ability hints: throttled per ability, a changed hint comes through", funct
     assertEqual(#hints(B), 3, "again after 10 minutes")
 end)
 
-test("ability hints: setting off, player casts, unknown spells and warlocks stay silent", function()
+test("ability hints: setting off, player casts and unknown spells stay silent", function()
     local B = bootHunter({ off = true })
     cast(B, 17253)
     assertEqual(#hints(B), 0, "setting off")
@@ -138,7 +138,7 @@ test("ability hints: setting off, player casts, unknown spells and warlocks stay
     assertEqual(#hints(B2), 0, "not a pet ability cast")
     local B3 = bootHunter({ class = "WARLOCK" })
     cast(B3, 17253)
-    assertEqual(#hints(B3), 0, "warlocks")
+    assertEqual(#hints(B3), 0, "a hunter pet spell is no demon ability")
 end)
 
 test("ability hints: Forever - secret spell id in combat is skipped", function()
@@ -150,4 +150,86 @@ test("ability hints: Forever - secret spell id in combat is skipped", function()
     B.m.state.secrets[17253] = true
     cast(B, 17253)
     assertEqual(#hints(B), 0)
+end)
+
+-- ------------------------------------------------------------ warlocks
+-- Real Vanilla demon data: Firebolt (Imp) 3110 r1 auto L1 | 7799 r2 L8
+-- 100c item 16302 | 7800 r3 L18 1500c item 16316 | 7801 r4 L28 5000c.
+-- Gated by the WARLOCK's level; no sync needed (the demon is out).
+
+local function bootLock(level, flavor)
+    return T.boot("WARLOCK", function(m)
+        m.state.petFamily = "Imp"
+        m.state.petLevel = level
+        m.state.playerLevel = level
+        m.state.playerSpells[688] = true -- Summon Imp
+        m.state.petKnown[3110] = true
+    end, flavor)
+end
+
+test("demon hints: a buyable grimoire -> demon trainer with price, highest rank in reach", function()
+    local B = bootLock(20)
+    cast(B, 3110) -- Firebolt 1
+    local h = hints(B)
+    assertEqual(#h, 1, "one hint")
+    assertTrue(h[1]:find("Spell3110 Rank 3: buy the grimoire from a demon trainer (1500c).", 1, true) ~= nil, h[1])
+end)
+
+test("demon hints: the grimoire in the bags -> use it now", function()
+    local B = bootLock(20)
+    B.m.state.itemCounts[16316] = 1 -- Grimoire of Firebolt (Rank 3)
+    cast(B, 3110)
+    assertTrue(hints(B)[1]:find("Spell3110 Rank 3: the grimoire is in your bags - use it now.", 1, true) ~= nil,
+        hints(B)[1])
+end)
+
+test("demon hints: a higher buyable rank beats a lower grimoire in the bags", function()
+    local B = bootLock(20)
+    B.m.state.itemCounts[16302] = 1 -- Firebolt 2 grimoire
+    cast(B, 3110)
+    assertTrue(hints(B)[1]:find("Rank 3: buy the grimoire", 1, true) ~= nil, hints(B)[1])
+end)
+
+test("demon hints: the demon already knows a higher rank -> old rank on its bar", function()
+    local B = bootLock(10)
+    B.m.state.petKnown[7799] = true
+    cast(B, 3110)
+    assertTrue(hints(B)[1]:find("Your demon used Spell3110 (Rank 1) - it already knows Rank 2!", 1, true) ~= nil,
+        hints(B)[1])
+end)
+
+test("demon hints: nothing above the warlock's level, nothing at the top rank", function()
+    local B = bootLock(7)
+    cast(B, 3110) -- Firebolt 2 needs level 8
+    assertEqual(#hints(B), 0, "level too low")
+    local B2 = bootLock(20)
+    B2.m.state.petKnown[7800] = true
+    cast(B2, 7800) -- Firebolt 3 is the best rank at 20
+    assertEqual(#hints(B2), 0, "already the best rank")
+end)
+
+test("demon hints: throttled like the hunter hints, setting off stays silent", function()
+    local B = bootLock(20)
+    cast(B, 3110)
+    cast(B, 3110)
+    assertEqual(#hints(B), 1, "autocast does not spam")
+    local B2 = T.boot("WARLOCK", function(m)
+        m.state.petFamily = "Imp"
+        m.state.playerLevel = 20
+        m.PetTipsDB = { abilityHints = false }
+    end)
+    cast(B2, 3110)
+    assertEqual(#hints(B2), 0)
+end)
+
+test("demon hints: TBC and Forever data/API shapes", function()
+    local B = bootLock(20, "TBC")
+    cast(B, 3110)
+    assertTrue(hints(B)[1]:find("Spell3110 Rank 3: buy the grimoire", 1, true) ~= nil, "TBC")
+    local F = bootLock(20, "Forever")
+    F.m.state.itemCounts[16316] = 1
+    cast(F, 3110)
+    local h = hints(F)
+    assertEqual(#h, 1, "Forever")
+    assertTrue(h[1]:find("Rank 3: the grimoire is in your bags", 1, true) ~= nil, h[1])
 end)

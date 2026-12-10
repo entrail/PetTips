@@ -128,6 +128,17 @@ else
     end
 end
 
+-- How many of an item the player carries (bags; grimoire hints)
+if GetItemCount then
+    function api.GetItemCount(itemId)
+        return GetItemCount(itemId) or 0
+    end
+else
+    function api.GetItemCount(itemId)
+        return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(itemId)) or 0
+    end
+end
+
 ------------------------------------------------------------------------
 -- Trainer window
 ------------------------------------------------------------------------

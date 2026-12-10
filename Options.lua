@@ -105,7 +105,8 @@ ns.OnInit(function()
             true
         )
         Settings.CreateCheckbox(category, setting,
-            L["When your hunter pet uses an ability, a chat line tells you about a higher rank its level allows: one it already knows (old rank on its bar), one you can teach it now at Beast Training, one a pet trainer sells, or one you learn by taming a beast (naming a beast to tame). At most once every 10 minutes per ability. Trainer and taming hints start after you opened Beast Training once."])
+            L["When your hunter pet uses an ability, a chat line tells you about a higher rank its level allows: one it already knows (old rank on its bar), one you can teach it now at Beast Training, one a pet trainer sells, or one you learn by taming a beast (naming a beast to tame). At most once every 10 minutes per ability. Trainer and taming hints start after you opened Beast Training once."]
+            .. "\n\n" .. L["Warlocks: when your demon uses an ability, a chat line tells you about a higher rank your level allows: one it already knows (old rank on its bar), a grimoire in your bags, or a grimoire a demon trainer sells (with its price)."])
     end
 
     AddHeader(L["Beast Tooltips"])

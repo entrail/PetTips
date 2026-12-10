@@ -116,3 +116,7 @@ L["%s Rank %d: you can teach it at Beast Training once your pet has %d training 
 L["%s Rank %d is available at a pet trainer."] = "%s, ранг %d: доступен у дрессировщика."
 L["%s Rank %d: tame %s (level %s, %s)%s to learn it - %d more beasts in the training list."] = "%s, ранг %d: приручите %s (уровень %s, %s)%s, чтобы изучить его - ещё зверей в списке обучения: %d."
 L["%s Rank %d: tame %s (level %s, %s)%s to learn it."] = "%s, ранг %d: приручите %s (уровень %s, %s)%s, чтобы изучить его."
+L["Your demon used %s (Rank %d) - it already knows Rank %d!"] = "Ваш демон применил %s (ранг %d) - он уже знает ранг %d!"
+L["%s Rank %d: the grimoire is in your bags - use it now."] = "%s, ранг %d: гримуар у вас в сумках - используйте его сейчас."
+L["%s Rank %d: buy the grimoire from a demon trainer (%s)."] = "%s, ранг %d: купите гримуар у наставника демонов (%s)."
+L["Warlocks: when your demon uses an ability, a chat line tells you about a higher rank your level allows: one it already knows (old rank on its bar), a grimoire in your bags, or a grimoire a demon trainer sells (with its price)."] = "Чернокнижники: когда ваш демон применяет способность, строка в чате сообщает о более высоком ранге, доступном на вашем уровне: который он уже знает (старый ранг на его панели), гримуар у вас в сумках или гримуар, который продаёт наставник демонов (с ценой)."

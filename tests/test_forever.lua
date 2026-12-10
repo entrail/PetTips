@@ -887,3 +887,221 @@ for _, row in ipairs({
         assertEqual(b.ns.PET_FAMILIES[26], want and "Bird of Prey" or "Owl", "Forever vs Era family names")
     end)
 end
+
+-- ------------------------------------------------------------ gamepad UI
+
+-- Forever's gamepad UI (reported 2026-12-10: no PetTips tab, WhatsTraining's
+-- shows). WT runs a separate controller host there; ours copies it. The
+-- fixture: a connected pad, SmartNavigation driving the book, the book at
+-- (100,100) 806x702, tab strip right edge 300, RB glyph right edge 330.
+local function gamepadBook(opts)
+    opts = opts or {}
+    local pad = { keys = {}, navButton = "spellButton1" }
+    local b = bootForever("HUNTER", function(m)
+        wolf(m)
+        local psf = m.PlayerSpellsFrame
+        local book = psf.SpellBookFrame
+        local function scale1() return 1 end
+        m.UIParent.GetEffectiveScale = scale1
+        book.GetEffectiveScale = scale1
+        book.GetLeft = function() return 100 end
+        book.GetBottom = function() return 100 end
+        book.__w = 806
+        local tabs = book.CategoryTabSystem
+        tabs.GetEffectiveScale = scale1
+        tabs.GetRight = function() return 300 end
+        tabs.GetBottom = function() return 760 end
+        tabs.GetCenter = function() return 200, 780 end
+        local hint = m.CreateFrame("Frame", nil, book)
+        hint.GetRight = function() return 330 end
+        hint.GetRect = function() return 300, 765, 30, 30 end
+        book.NextCategoryIcon = hint
+        local search = m.CreateFrame("EditBox", nil, book)
+        search.GetLeft = function() return opts.searchLeft or 600 end
+        search.GetEffectiveScale = scale1
+        search.HasFocus = function() return false end
+        book.SearchBox = search
+        local controls = m.CreateFrame("Frame", nil, book)
+        controls.GetCurrentPage = function() return pad.page or 2 end
+        controls.GetMaxPages = function() return 2 end
+        book.PagedSpellsFrame = { PagingControls = controls }
+        book.GetNextCategoryMixin = function() return pad.nextCategory end
+        m.InputUtil = { IsGamepadUIEnabled = function() return pad.gamepadUI ~= false end }
+        m.SmartNavigation = {
+            CanBeAccessedInContext = function() return true end,
+            IsShown = function() return true end,
+            GetActiveFrame = function() return psf end,
+            GetCurrentButton = function() return pad.navButton end,
+        }
+        m.C_GamePad = {
+            GetDeviceMappedState = function() return { buttonCount = 3 } end,
+            ButtonIndexToBinding = function(i) return ({ [0] = "PAD1", "PAD2", "PADRSHOULDER" })[i] end,
+        }
+        m.IsKeyDown = function(key) return pad.keys[key] or false end
+        if opts.setup then opts.setup(m) end
+    end)
+    local tab = b.env.PetTipsSpellbookTab
+    pad.points = {}
+    tab.SetPoint = function(_, point, rel, relPoint, x, y)
+        pad.points[#pad.points + 1] = { point = point, rel = rel, relPoint = relPoint, x = x, y = y }
+    end
+    pad.tick = function() b.ns.ForeverBook._test.Tick() end
+    pad.press = function(key) -- one frame down, one frame up
+        pad.keys[key] = true
+        pad.tick()
+        pad.keys[key] = nil
+        pad.tick()
+    end
+    pad.button = function(key) -- a captured button on the overlay
+        local root = b.env.PetTipsTrainingFrame
+        pad.keys[key] = true
+        root:GetScript("OnGamePadButtonDown")(root, key)
+        pad.keys[key] = nil
+        root:GetScript("OnGamePadButtonUp")(root, key)
+    end
+    return b, pad
+end
+
+test("forever gamepad UI: tab past the RB glyph, on UIParent at HIGH strata (WT's preview tab)", function()
+    local b, pad = gamepadBook()
+    local book = b.m.PlayerSpellsFrame.SpellBookFrame
+    book:Show()
+    pad.tick()
+    local tab = b.env.PetTipsSpellbookTab
+    assertTrue(tab:IsShown(), "tab shown with the gamepad UI on (was hidden before)")
+    assertEqual(tab:GetParent(), b.m.UIParent, "not a child of the window SmartNavigation drives")
+    assertEqual(tab:GetFrameStrata(), "HIGH")
+    local p = pad.points[#pad.points]
+    assertEqual(p.point, "LEFT", "beside the strip")
+    assertEqual(p.rel, b.m.UIParent)
+    assertEqual(p.x, 330 + 8, "8 px right of the RB glyph, not on top of it")
+    assertEqual(p.y, 780)
+    assertFalse(b.env.PetTipsTrainingFrame:IsShown(), "list closed until entered")
+
+    -- no pad connected: no tab (WT's preview needs one too)
+    b.m.C_GamePad.GetDeviceMappedState = function() return nil end
+    b.m.Fire("GAME_PAD_DISCONNECTED")
+    pad.tick()
+    assertFalse(tab:IsShown(), "no pad, no tab")
+end)
+
+test("forever gamepad UI: no room before the search box - the tab hangs like a bookmark", function()
+    local b, pad = gamepadBook({ searchLeft = 400 }) -- 338 + 44 > 400 - 38
+    b.m.PlayerSpellsFrame.SpellBookFrame:Show()
+    pad.tick()
+    local p = pad.points[#pad.points]
+    assertEqual(p.point, "TOPLEFT", "hanging")
+    assertEqual(p.x, 338)
+    assertEqual(p.y, 760 + 4, "from the strip's bottom edge")
+end)
+
+test("forever gamepad UI: RB at the book's end enters, d-pad selects rows, B closes after the release", function()
+    local before
+    local b, pad = gamepadBook({ setup = function(m)
+        before = {}
+        for i, f in ipairs(blizzardFrames(m)) do before[i] = keysOf(f) end
+    end })
+    local book = b.m.PlayerSpellsFrame.SpellBookFrame
+    local root, tab = b.env.PetTipsTrainingFrame, b.env.PetTipsSpellbookTab
+    local t = b.ns.ForeverBook._test
+    book:Show()
+
+    -- not at the end yet: RB belongs to the book
+    pad.nextCategory = {}
+    pad.tick()
+    pad.press("PADRSHOULDER")
+    assertFalse(root:IsShown(), "RB with categories left turns the book's page")
+    -- last page of the last category: the next RB enters ours
+    pad.nextCategory = nil
+    pad.tick()
+    pad.press("PADRSHOULDER")
+    assertTrue(root:IsShown(), "RB at the end opens the list")
+    assertEqual(root:GetParent(), b.m.UIParent, "overlay on UIParent")
+    assertEqual(root:GetFrameStrata(), "TOOLTIP")
+    assertTrue(tab:GetChecked(), "tab selected")
+    assertEqual(tab:GetFrameStrata(), "TOOLTIP", "tab above the overlay")
+
+    local rows = shownItems(t.pages[1].rows)
+    assertTrue(#rows > 2, "wolf ranks listed")
+    local first = t.Selected()
+    assertTrue(first ~= nil and first.item.entry ~= nil, "first rank row selected on entry")
+    pad.button("PADDDOWN")
+    assertTrue(t.Selected() ~= first and t.Selected().item.entry ~= nil, "d-pad down: next row")
+    pad.button("PADDUP")
+    assertEqual(t.Selected(), first, "d-pad up: back")
+
+    -- B: closes once every button is up, not on the press
+    root:GetScript("OnGamePadButtonDown")(root, "PAD2")
+    assertTrue(root:IsShown(), "still open while B is held")
+    root:GetScript("OnGamePadButtonUp")(root, "PAD2")
+    pad.keys.PAD2 = true
+    pad.tick()
+    assertTrue(root:IsShown(), "waits for the release")
+    pad.keys.PAD2 = nil
+    pad.tick()
+    assertFalse(root:IsShown(), "closed")
+    assertFalse(tab:GetChecked(), "tab deselected")
+    assertTrue(t.Selected() == nil, "selection cleared")
+
+    -- the player moves on in the book: the list steps aside
+    pad.press("PADRSHOULDER")
+    assertTrue(root:IsShown(), "entered again")
+    pad.navButton = "spellButton7"
+    pad.tick()
+    assertFalse(root:IsShown(), "book navigation closes the list")
+
+    for i, f in ipairs(blizzardFrames(b.m)) do
+        assertEqual(keysOf(f), before[i], "Blizzard frame " .. i .. " got foreign keys")
+    end
+end)
+
+test("forever gamepad UI: with WhatsTraining's controller - ours right of theirs, RB in theirs moves on to ours", function()
+    local b, pad = gamepadBook({ setup = function(m)
+        local wtRoot = m.CreateFrame("Frame", "WhatsTrainingOverlay", m.UIParent)
+        wtRoot:Hide()
+        local preview = m.CreateFrame("Button", "WhatsTrainingControllerPreview", m.UIParent)
+        preview.GetRight = function() return 338 + 44 end
+        preview.GetEffectiveScale = function() return 1 end
+        m.CreateFrame("Button", "WhatsTrainingLauncher", wtRoot)
+    end })
+    local book = b.m.PlayerSpellsFrame.SpellBookFrame
+    local root, wtRoot = b.env.PetTipsTrainingFrame, b.env.WhatsTrainingOverlay
+    book:Show()
+    pad.tick()
+    local p = pad.points[#pad.points]
+    assertEqual(p.point, "LEFT")
+    assertEqual(p.x, 382, "flush right of WT's tab")
+
+    -- at the book's end WT takes the RB (its own watcher) - not ours
+    pad.press("PADRSHOULDER")
+    assertFalse(root:IsShown(), "WT's turn")
+    -- WT's list open: RB there moves on to ours, on the release
+    wtRoot:Show()
+    pad.keys.PADRSHOULDER = true
+    pad.tick()
+    assertFalse(root:IsShown(), "not on the press (WT's watcher would reopen theirs)")
+    pad.keys.PADRSHOULDER = nil
+    pad.tick()
+    assertTrue(root:IsShown(), "ours opens on the release")
+    assertFalse(wtRoot:IsShown(), "theirs closed")
+    -- theirs opening again (RB inside ours reaches WT's watcher) closes ours
+    wtRoot:Show()
+    assertFalse(root:IsShown(), "only one list at a time")
+end)
+
+test("forever gamepad UI: switching the gamepad UI off brings the mouse host back", function()
+    local b, pad = gamepadBook()
+    local book = b.m.PlayerSpellsFrame.SpellBookFrame
+    local tab = b.env.PetTipsSpellbookTab
+    book:Show()
+    pad.tick()
+    assertEqual(tab:GetParent(), b.m.UIParent)
+    pad.gamepadUI = false
+    book:Hide()
+    book:Show()
+    assertEqual(tab:GetParent(), b.m.PlayerSpellsFrame, "mouse host: tab on the window again")
+    assertEqual(b.env.PetTipsTrainingFrame:GetParent(), b.m.PlayerSpellsFrame)
+    assertTrue(tab:IsShown(), "tab shown")
+    click(tab)
+    assertTrue(b.env.PetTipsTrainingFrame:IsShown(), "click opens the list")
+end)

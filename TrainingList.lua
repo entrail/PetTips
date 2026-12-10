@@ -357,15 +357,17 @@ end
 -- ---------------------------------------------------------------- rows
 
 -- shared with the Beast Training side panel (KnownTraining.lua)
-function ns.ShowRankTooltip(entry, owner)
-    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-    GameTooltip:SetSpellByID(entry.spell)
-    GameTooltip:AddLine(" ")
+-- tooltip: an own GameTooltip (Forever gamepad overlay sits above GameTooltip)
+function ns.ShowRankTooltip(entry, owner, tooltip)
+    local tip = tooltip or GameTooltip
+    tip:SetOwner(owner, "ANCHOR_RIGHT")
+    tip:SetSpellByID(entry.spell)
+    tip:AddLine(" ")
     if ns.isWarlock then
-        GameTooltip:AddLine(string.format(L["Requires warlock level %d."], entry.level),
+        tip:AddLine(string.format(L["Requires warlock level %d."], entry.level),
             0.9, 0.9, 0.9, true)
     else
-        GameTooltip:AddLine(string.format(L["Requires pet level %d, costs %d training points."],
+        tip:AddLine(string.format(L["Requires pet level %d, costs %d training points."],
             entry.level, entry.tp), 0.9, 0.9, 0.9, true)
     end
     local fams = entry.ability.families
@@ -375,7 +377,7 @@ function ns.ShowRankTooltip(entry, owner)
             local names = {}
             for id in pairs(fams) do names[#names + 1] = ns.PET_FAMILIES[id] end
             table.sort(names)
-            GameTooltip:AddLine(string.format(L["Usable by: %s"], table.concat(names, ", ")),
+            tip:AddLine(string.format(L["Usable by: %s"], table.concat(names, ", ")),
                 0.7, 0.6, 0.9, true)
         end
     end
@@ -384,28 +386,28 @@ function ns.ShowRankTooltip(entry, owner)
             -- GetItemInfo is async on the first query; the name fills in
             -- on the next hover (the call itself triggers the request)
             local iname = entry.item and api.GetItemName(entry.item)
-            GameTooltip:AddLine(string.format(L["Grimoire: %s"], iname or "..."),
+            tip:AddLine(string.format(L["Grimoire: %s"], iname or "..."),
                 0.6, 0.9, 0.6, true)
-            GameTooltip:AddLine(string.format(L["Costs %s at a demon trainer."],
+            tip:AddLine(string.format(L["Costs %s at a demon trainer."],
                 api.GetCoinTextureString(entry.money or 0)), 0.6, 0.9, 0.6, true)
         else
-            GameTooltip:AddLine(L["Your demon knows this from the start."], 0.6, 0.9, 0.6, true)
+            tip:AddLine(L["Your demon knows this from the start."], 0.6, 0.9, 0.6, true)
         end
-        GameTooltip:Show()
+        tip:Show()
         return
     end
     if entry.src == "t" or entry.src == "tw" then
         if entry.money and entry.money > 0 then
-            GameTooltip:AddLine(string.format(L["Pet trainer cost: %s"],
+            tip:AddLine(string.format(L["Pet trainer cost: %s"],
                 api.GetCoinTextureString(entry.money)), 0.6, 0.9, 0.6)
         else
-            GameTooltip:AddLine(L["Taught by pet trainers (learned for money)."], 0.6, 0.9, 0.6, true)
+            tip:AddLine(L["Taught by pet trainers (learned for money)."], 0.6, 0.9, 0.6, true)
         end
     end
     if entry.src == "w" or entry.src == "tw" then
         local mobs = ns.MOBS_BY_SPELL[entry.spell]
         if mobs then
-            GameTooltip:AddLine(L["Learn by taming, then let the pet use it:"], 0.6, 0.9, 0.6, true)
+            tip:AddLine(L["Learn by taming, then let the pet use it:"], 0.6, 0.9, 0.6, true)
             -- mobs in the zone the player is standing in come first, in
             -- green (matched by zone ID, so it works on every locale)
             local zoneKeys = ns.GetPlayerZoneKeys()
@@ -439,26 +441,26 @@ function ns.ShowRankTooltip(entry, owner)
                     anyUnverified = true
                 end
                 if inZone(m) then
-                    GameTooltip:AddLine(string.format("%s  (%s, %s)%s", ns.GetMobName(m), ns.GetMobZoneText(m), lvl, mark),
+                    tip:AddLine(string.format("%s  (%s, %s)%s", ns.GetMobName(m), ns.GetMobZoneText(m), lvl, mark),
                         0.2, 1.0, 0.2)
                 else
-                    GameTooltip:AddLine(string.format("%s  (%s, %s)%s", ns.GetMobName(m), ns.GetMobZoneText(m), lvl, mark),
+                    tip:AddLine(string.format("%s  (%s, %s)%s", ns.GetMobName(m), ns.GetMobZoneText(m), lvl, mark),
                         0.8, 0.8, 0.8)
                 end
             end
             if #sorted > max then
-                GameTooltip:AddLine(string.format(L["+%d more"], #sorted - max), 0.6, 0.6, 0.6)
+                tip:AddLine(string.format(L["+%d more"], #sorted - max), 0.6, 0.6, 0.6)
             end
             if anyUnverified then
-                GameTooltip:AddLine(L["? = from the Classic Era list, not yet confirmed on this client."],
+                tip:AddLine(L["? = from the Classic Era list, not yet confirmed on this client."],
                     0.56, 0.56, 0.56, true)
             end
         elseif ns.isForever then
-            GameTooltip:AddLine(L["Learned by taming - no beast known yet. Tame one that uses it and PetTips records it."],
+            tip:AddLine(L["Learned by taming - no beast known yet. Tame one that uses it and PetTips records it."],
                 0.6, 0.9, 0.6, true)
         end
     end
-    GameTooltip:Show()
+    tip:Show()
 end
 
 local function Row_OnEnter(self)

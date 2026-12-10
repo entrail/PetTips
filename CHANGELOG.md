@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.7.0 (2026-12-10)
+
+- **WoW Forever: gamepad UI support**: with the gamepad UI switched on
+  the PetTips tab was missing from the spellbook. It now shows next to
+  the spellbook's tabs (right of What's Training's tab when that addon
+  is loaded too). Press RB on the last page of the last spellbook
+  category to open the list (with What's Training loaded: RB again from
+  its list), or click the tab. Move through the ranks with the d-pad or
+  left stick (tooltip for the selected rank); left/right turn pages.
+  B or LB goes back to the spellbook.
+
+- **Better-rank hints for warlock demons**: the "Hint at better ranks
+  when your pet uses an ability" option now covers warlocks too. When
+  your demon uses an ability, a chat line tells you about a higher rank
+  your level allows - one it already knows (old rank on its bar), a
+  grimoire already in your bags (use it now), or a grimoire a demon
+  trainer sells (with its price). At most once every 10 minutes per
+  ability.
+
 ## v1.6.0 (2026-11-28)
 
 - **Pet level-up cheer** (hunters, on by default - switch it off under

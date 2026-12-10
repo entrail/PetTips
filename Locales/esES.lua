@@ -118,3 +118,7 @@ L["%s Rank %d: you can teach it at Beast Training once your pet has %d training 
 L["%s Rank %d is available at a pet trainer."] = "%s rango %d está disponible en un adiestrador de mascotas."
 L["%s Rank %d: tame %s (level %s, %s)%s to learn it - %d more beasts in the training list."] = "%s rango %d: doma %s (nivel %s, %s)%s para aprenderlo; %d bestias más en la lista de entrenamiento."
 L["%s Rank %d: tame %s (level %s, %s)%s to learn it."] = "%s rango %d: doma %s (nivel %s, %s)%s para aprenderlo."
+L["Your demon used %s (Rank %d) - it already knows Rank %d!"] = "Tu demonio usó %s (rango %d): ¡ya conoce el rango %d!"
+L["%s Rank %d: the grimoire is in your bags - use it now."] = "%s rango %d: el grimorio está en tus bolsas; úsalo ahora."
+L["%s Rank %d: buy the grimoire from a demon trainer (%s)."] = "%s rango %d: compra el grimorio a un instructor de demonios (%s)."
+L["Warlocks: when your demon uses an ability, a chat line tells you about a higher rank your level allows: one it already knows (old rank on its bar), a grimoire in your bags, or a grimoire a demon trainer sells (with its price)."] = "Brujos: cuando tu demonio usa una habilidad, una línea en el chat te indica un rango superior que tu nivel permite: uno que ya conoce (rango antiguo en su barra), un grimorio en tus bolsas o un grimorio que vende un instructor de demonios (con su precio)."

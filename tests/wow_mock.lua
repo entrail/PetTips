@@ -81,6 +81,9 @@ function frameMethods.CreateFontString(self) return newFontString() end
 function frameMethods.CreateTexture(self) return newFontString() end
 function frameMethods.GetName(self) return self.__name end
 function frameMethods.GetParent(self) return self.__parent end
+function frameMethods.SetParent(self, parent) self.__parent = parent end
+function frameMethods.SetFrameStrata(self, strata) self.__strata = strata end
+function frameMethods.GetFrameStrata(self) return self.__strata end
 
 local function newFrame(name, parent)
     local f = {
@@ -109,6 +112,7 @@ return function()
         playerLevel = 60,
         tpTotal = 0, tpSpent = 0,
         money = 0,
+        itemCounts = {},     -- itemId -> count in the bags (GetItemCount)
         petKnown = {},       -- spellId -> true: IsSpellKnown(spell, true)
         playerSpells = {},   -- spellId -> true: IsPlayerSpell
         crafts = {},         -- { {name=, rank=, craftType=, tp=, reqLevel=}, ... }
@@ -231,6 +235,7 @@ return function()
     M.GetSpellInfo = function(id) return "Spell" .. id, nil, "icon" .. id end
     M.GetSpellSubtext = function(id) return M.state.spellSubtext[id] end
     M.GetItemInfo = function(id) return "Item" .. id end
+    M.GetItemCount = function(id) return M.state.itemCounts[id] or 0 end
     M.GetCoinTextureString = function(c) return tostring(c) .. "c" end
 
     -- ------------------------------------------------------ craft / trainer
@@ -332,7 +337,7 @@ return function()
         M.WOW_PROJECT_CAMELOT = 18
         M.WOW_PROJECT_ID = 18
         for _, name in ipairs({ "GetSpellInfo", "GetSpellSubtext", "IsSpellKnown", "IsPlayerSpell",
-            "GetPetTrainingPoints", "GetCoinTextureString", "GetItemInfo",
+            "GetPetTrainingPoints", "GetCoinTextureString", "GetItemInfo", "GetItemCount",
             "GetNumCrafts", "GetCraftInfo", "SpellBookFrame", "BOOKTYPE_PET",
             "BOOKTYPE_SPELL", "SPELLS_PER_PAGE", "MAX_SKILLLINE_TABS",
             "SpellBookPrevPageButton", "SpellBookNextPageButton", "SpellBookPageText" }) do
@@ -373,7 +378,10 @@ return function()
         }
         M.C_PetInfo = { GetPetTrainingPoints = function() return M.state.tpTotal, M.state.tpSpent end }
         M.C_CurrencyInfo = { GetCoinTextureString = function(c) return tostring(c) .. "c" end }
-        M.C_Item = { GetItemNameByID = function(id) return "Item" .. id end }
+        M.C_Item = {
+            GetItemNameByID = function(id) return "Item" .. id end,
+            GetItemCount = function(id) return M.state.itemCounts[id] or 0 end,
+        }
         M.C_Trainer = { GetTrainerType = function() return M.state.trainerType end }
         -- service tooltip data: type Spell + the spell id (services[i].spellId)
         M.C_TooltipInfo = { GetTrainerService = function(i)
