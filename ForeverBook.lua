@@ -309,7 +309,13 @@ local function CreateRow(page)
         self.cost:SetPoint("TOPLEFT", self, "TOPLEFT", costX, -6)
         self.cost:SetWidth(levelX - costX - 8)
         self.level:SetPoint("TOPLEFT", self, "TOPLEFT", levelX, -6)
-        self.level:SetWidth(width - levelX - 8)
+        self.level:SetWidth(width - levelX - 30)
+    end
+
+    -- taming ranks: track on the world map (SpawnMap.lua)
+    if ns.CreateSpawnTrackButton then
+        row.track = ns.CreateSpawnTrackButton(row, 16, Tip)
+        row.track:SetPoint("RIGHT", row, "RIGHT", -8, 0)
     end
 
     -- faint ink line between rows: two 1px gradients
@@ -523,6 +529,7 @@ local function Render(page, items)
             row.level:SetTextColor(unpack(levelColor))
             local nextItem = items[i + 1]
             row.separator:SetShown(nextItem ~= nil and nextItem.kind == "rank")
+            if row.track then row.track:SetEntry(entry) end
             y = y + ROW_HEIGHT
         else
             local note = page.notes:Acquire()
@@ -1540,6 +1547,7 @@ local function CreateController()
             legend.promptContainerFrame:SetFrameLevel(legend:GetFrameLevel() + 1)
             for _, prompt in ipairs({
                 { "StandardTwoIcon", { GAMEPAD_STICK_LEFT, GAMEPAD_DPAD }, FRAME_ACTION_NAVIGATE },
+                { "StandardOneIcon", { GAMEPAD_FACE_BOTTOM }, (not ns.isWarlock) and ns.SpawnMap and L["Track on map"] },
                 { "StandardOneIcon", { GAMEPAD_FACE_RIGHT }, FRAME_ACTION_CLOSE },
             }) do
                 if prompt[3] then
@@ -1562,6 +1570,9 @@ local function CreateController()
         if button == "PADDUP" or button == "PADDDOWN" or button == "PADDLEFT" or button == "PADDRIGHT" then
             stickDirection = nil
             Move(button)
+        elseif button == "PAD1" and selected and selected.track and selected.track:IsShown() then
+            -- A: track / untrack the selected taming rank on the world map
+            ns.SpawnMap.ToggleSpell(selectedSpell)
         end
     end)
     root:SetScript("OnGamePadButtonUp", function(_, button)

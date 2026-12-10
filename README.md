@@ -75,6 +75,29 @@ The tooltip of every tameable beast that knows a trainable ability lists
 it directly: **green** if you already know how to teach it, **red** if it
 is new — one glance answers "is this tame worth it?".
 
+## Where do they spawn? (world map)
+
+Hunters get a button on the world map that shows **where the beasts
+spawn** that teach the taming ranks you track. Right-click it to choose:
+a single rank, or **all ranks of an ability you have not learned yet**
+(e.g. every Bite rank you still miss - learned ones drop out by
+themselves). Ranks you already know stay listed and marked, so you can
+still track them when you go taming with a friend. The taming ranks in
+the training list have a small map button too.
+
+- Markers on top of colored areas by default (markers only or areas
+  only in the menu). Markers that would overlap merge into one - zoom
+  in to split them.
+- Hover a mark: the beast's name, its level range (**red** when you are
+  too low to tame it) and what it teaches.
+- Left-click the map button to show or hide all marks at once.
+- Nothing is tracked until you choose.
+
+**Needs the QuestieDB addon.** PetTips ships no spawn data of its own -
+the positions come from **QuestieDB**, the database of Questie by the
+Questie team. Install QuestieDB to use the map; without it the buttons
+stay gray and tell you so.
+
 ## Always in sync
 
 What you can already teach is read from the game itself: opening Beast
@@ -100,6 +123,8 @@ Settings -> Options -> AddOns -> PetTips, or simply `/pettips`:
   (warlock).
 - **Teaching mobs listed per ability** — 3-25 tooltip lines before
   "+N more" (in-zone mobs are never hidden by the cap).
+- **Show beast spawns on the world map** — the map button and the
+  list's map buttons (hunters; needs QuestieDB).
 
 ## Data & compatibility
 

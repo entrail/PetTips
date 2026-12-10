@@ -2,9 +2,10 @@
 ## Title: PetTips
 ## Notes: Pet training overview for hunters and warlocks: what your pet can learn now and later, from trainers, taming or grimoires.
 ## Author: Entrail09
-## Version: 1.7.0
+## Version: 1.8.0
 ## SavedVariables: PetTipsDB
 ## SavedVariablesPerCharacter: PetTipsCharDB
+## OptionalDeps: QuestieDB
 ## X-Curse-Project-ID: 1617250
 
 Core.lua
@@ -23,6 +24,7 @@ KnownTraining.lua
 TameLog.lua
 PetCheer.lua
 AbilityHints.lua
+SpawnMap.lua
 TrainingList.lua
 BeastTooltips.lua
 Options.lua

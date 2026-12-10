@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.8.0 (2026-12-10)
+
+- **Beast spawns on the world map (hunters)**: a new button on the
+  world map shows where the beasts that teach your tracked taming ranks
+  spawn. Right-click it to choose the ranks: a single rank, or every
+  rank of an ability you have not learned yet (e.g. all of Bite). Ranks
+  below one you know count as learned, and newly learned ranks drop out
+  by themselves. Ranks you already know stay in the menu, marked as
+  known, so you can still track them when you go taming with a friend.
+  The taming ranks in the training list also get a small map button.
+  - Markers on top of colored areas by default; markers only or areas
+    only can be chosen in the menu. Markers that would overlap merge
+    into one (zoom in to split them), and its tooltip lists every beast
+    in it.
+  - Hover a mark to see the beast's name, its level range (red when you
+    are too low to tame it) and what it teaches.
+  - Left-click the map button to quickly show or hide the marks.
+  - Nothing is tracked until you choose.
+  - WoW Forever gamepad UI: A tracks the selected rank in the list.
+- **Needs QuestieDB**: PetTips ships no spawn data. The positions come
+  from the QuestieDB addon (the Questie team's database), so install it
+  to use the map. Without it the buttons stay gray and tell you to
+  install it. You can turn the feature off under Options -> AddOns ->
+  PetTips.
+
 ## v1.7.0 (2026-12-10)
 
 - **WoW Forever: gamepad UI support**: with the gamepad UI switched on

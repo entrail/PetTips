@@ -543,6 +543,12 @@ local function CreateRow(index)
     row.right:SetJustifyH("RIGHT")
     row.text:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
 
+    -- taming ranks: track on the world map (SpawnMap.lua)
+    if ns.CreateSpawnTrackButton then
+        row.track = ns.CreateSpawnTrackButton(row, 14)
+        row.track:SetPoint("RIGHT", -2, 0)
+    end
+
     row:SetScript("OnEnter", Row_OnEnter)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row:SetScript("OnClick", function(self)
@@ -566,6 +572,10 @@ local function RefreshRows()
         row.item = item
         do
             row:Show()
+            if row.track then
+                row.track:SetEntry(item.kind == "rank" and item.entry or nil)
+                row.right:SetPoint("RIGHT", row.track:IsShown() and -20 or -2, 0)
+            end
             if item.kind == "header" then
                 -- WhatsTraining-style separator: centered white text
                 row.icon:SetTexture(nil)

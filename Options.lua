@@ -155,6 +155,35 @@ ns.OnInit(function()
             L["How many tameable mobs an ability tooltip lists before summarizing the rest as '+N more'. Mobs in your current zone are always sorted to the top (in green), so they are never hidden by this cap."])
     end
 
+    -- QuestieDB is an optional dependency (## OptionalDeps), so it has
+    -- loaded before this runs if it is installed
+    local questieDB = ns.SpawnMap and ns.SpawnMap.QuestieDBLoaded()
+    AddHeader(L["World Map: Beast Spawns (Hunter)"] .. "  "
+        .. (questieDB and ("|cff33ff33" .. L["QuestieDB found"] .. "|r")
+            or ("|cffff4040" .. L["needs QuestieDB - please install it"] .. "|r")))
+
+    do
+        local setting = Settings.RegisterAddOnSetting(
+            category,
+            "PetTips_SpawnMap",
+            "button",
+            ns.db.spawnMap,
+            Settings.VarType.Boolean,
+            L["Show beast spawns on the world map"],
+            true
+        )
+        if Settings.SetOnValueChangedCallback then
+            Settings.SetOnValueChangedCallback("PetTips_SpawnMap", function()
+                if ns.UpdateSpawnMap then ns.UpdateSpawnMap() end
+            end)
+        end
+        Settings.CreateCheckbox(category, setting,
+            L["Adds a button to the world map and small map buttons to the taming ranks in the training list. Track the ranks you want (right-click the map button), and the map marks where the beasts that teach them spawn. Left-click the map button to quickly show or hide the marks."]
+            .. "\n\n" .. L["PetTips ships no spawn data: the positions come from the QuestieDB addon (the database of Questie, by the Questie team). Install QuestieDB to use this feature - without it the buttons stay gray."]
+            .. "\n\n" .. (questieDB and ("|cff33ff33" .. L["QuestieDB found"] .. "|r")
+                or ("|cffff4040" .. L["QuestieDB is not installed or not enabled."] .. "|r")))
+    end
+
     AddHeader(L["Demon Grimoires (Warlock)"])
 
     do

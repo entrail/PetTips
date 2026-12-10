@@ -40,6 +40,10 @@ local defaults = {
     petCheer = true,           -- cheer + custom emote on pet level-up (PetCheer.lua)
     abilityHints = true,       -- better-rank hints when the pet uses an ability (AbilityHints.lua)
     hiddenAbilities = {},      -- abilityKey -> true: hidden from all lists
+    -- world map beast spawns (SpawnMap.lua, data from QuestieDB); nothing
+    -- tracked by default. spells[id] = true tracked / false excluded from
+    -- its ability's "all ranks"; abilities[key] = true = all unlearned ranks
+    spawnMap = { button = true, shown = true, style = "both", spells = {}, abilities = {} },
     tameLog = {},              -- npcId -> what a freshly tamed beast knew (TameLog.lua)
 }
 
