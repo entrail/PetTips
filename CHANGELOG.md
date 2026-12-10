@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.8.1 (2026-12-10)
+
+- **World map button for hunters only**: other classes (except warlocks)
+  still got the beast spawn button on the world map. It now only appears
+  for hunters.
+- **New look for the map markers**: round icons in a slim gold rim, like
+  the world map button, and a little larger so they are easier to spot.
+  Nearby markers now merge a bit earlier so they don't overlap.
+- German: clearer wording of the QuestieDB install hint.
+
 ## v1.8.0 (2026-12-10)
 
 - **Beast spawns on the world map (hunters)**: a new button on the

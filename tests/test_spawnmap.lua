@@ -335,6 +335,17 @@ test("spawnmap: warlocks get no map button and no tracking", function()
     end
 end)
 
+test("spawnmap: other classes get no map button and no pins", function()
+    local B = bootMap(nil, "MAGE")
+    assertEqual(B.ns.SpawnMap._test.Button(), nil, "no button")
+    assertEqual(#B.map.providers, 0, "no provider")
+    for _, a in ipairs(B.ns.PET_ABILITIES) do
+        for _, r in ipairs(a.ranks) do
+            assertFalse(B.ns.SpawnMap.Trackable(r), "not trackable")
+        end
+    end
+end)
+
 test("spawnmap: Era list rows show the track button on taming ranks only", function()
     local B = bootMap()
     local ns = B.ns
@@ -472,7 +483,7 @@ test("spawnmap: close markers of one ability merge, the tooltip lists every beas
     local ns, map, SM = B.ns, B.m.WorldMapFrame, B.ns.SpawnMap
     local r, mobs = tamingRank(ns)
     assertTrue(#mobs >= 2, "fixture: two beasts")
-    -- canvas 1000 wide, scale 1 -> merge radius 28 / 1000 = 2.8 % of the width
+    -- canvas 1000 wide, scale 1 -> merge radius 32 / 1000 = 3.2 % of the width
     spawns[mobs[1].npc] = { [12] = { { 50, 50 }, { 51, 50 }, { 80, 80 } } }
     spawns[mobs[2].npc] = { [12] = { { 50, 52 } } }
     map:Show()

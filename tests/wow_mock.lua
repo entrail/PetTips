@@ -79,6 +79,7 @@ function frameMethods.SetAttribute(self, k, v) self.__attributes[k] = v end
 function frameMethods.GetAttribute(self, k) return self.__attributes[k] end
 function frameMethods.CreateFontString(self) return newFontString() end
 function frameMethods.CreateTexture(self) return newFontString() end
+function frameMethods.CreateMaskTexture(self) return newFontString() end
 function frameMethods.GetName(self) return self.__name end
 function frameMethods.GetParent(self) return self.__parent end
 function frameMethods.SetParent(self, parent) self.__parent = parent end

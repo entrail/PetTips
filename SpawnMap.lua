@@ -38,9 +38,18 @@ local QUESTIEDB_CONTRACT = 6
 local PIN_MARKER, PIN_AREA = "PetTipsSpawnMarkerPin", "PetTipsSpawnAreaPin"
 local AREA_TEXTURE = "Interface\\AddOns\\PetTips\\Textures\\spawn-area"
 local AREA_SIZE = 0.04 -- circle diameter as a fraction of its zone map's width
+-- marker pin size in px at map scale 1 (scaling limits stretch it to 1.2x);
+-- drawn like the map button: round icon in the minimap tracking rim
+local MARKER_SIZE = 20
+-- icon diameter in the button's 31px units: 17 = the button's full rim,
+-- larger covers more of the rim's inside (thinner rim; ~25 = hairline)
+local MARKER_ICON = 23
+-- centre of the ring in MiniMap-TrackingBorder, as a fraction of the
+-- texture's size (LibDBIcon: 50px rim centred on a 31px button = 15.5/50)
+local RIM_CENTER = 0.31
 -- markers of one ability closer than this on screen merge into one (pin
--- size 14-17 px): the map stays readable, zooming in splits them again
-local CLUSTER_PX = 28
+-- size 20-24 px): the map stays readable, zooming in splits them again
+local CLUSTER_PX = 32
 local MAX_TOOLTIP_MOBS = 6
 local TRACK_ICON = "Interface\\Icons\\INV_Misc_Map_01"
 local BUTTON_ICON = "Interface\\Icons\\Ability_Hunter_BeastTaming"
@@ -166,9 +175,13 @@ local function Done(entry)
 end
 SM._Done = Done
 
+-- the whole feature is hunter-only: no button, pins or list buttons on
+-- any other class (class token, locale-safe)
+local function IsHunter() return ns.playerClass == "HUNTER" end
+
 -- can this rank be tracked at all (hunter, taming rank, a beast known)?
 function SM.Trackable(entry)
-    return not ns.isWarlock and entry ~= nil and IsTamingRank(entry) and HasBeasts(entry.spell)
+    return IsHunter() and entry ~= nil and IsTamingRank(entry) and HasBeasts(entry.spell)
 end
 
 function SM.IsTracked(spellId)
@@ -434,14 +447,39 @@ local function BuildMixins()
         self.loaded = true
         self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
         self:SetScalingLimits(1, 1.0, 1.2)
-        self:SetSize(14, 14)
-        self.border = self:CreateTexture(nil, "BACKGROUND")
-        self.border:SetAllPoints()
-        self.border:SetColorTexture(0, 0, 0, 0.85)
-        self.icon = self:CreateTexture(nil, "ARTWORK")
-        self.icon:SetPoint("TOPLEFT", 1, -1)
-        self.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+        -- the map button's minimap-button look (round, gold rim), its
+        -- 31px geometry scaled down to MARKER_SIZE
+        local s = MARKER_SIZE / 31
+        self:SetSize(MARKER_SIZE, MARKER_SIZE)
+        local border = self:CreateTexture(nil, "OVERLAY", nil, 0)
+        border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+        border:SetSize(53 * s, 53 * s)
+        border:SetPoint("TOPLEFT")
+        -- the ring's centre sits at RIM_CENTER of the rim texture on both
+        -- axes (LibDBIcon geometry); the button's old 7,-6 icon offset is
+        -- ~1px off it (seen in game 2026-12-10: icon too high and left)
+        local c = RIM_CENTER * 53 * s
+        local background = self:CreateTexture(nil, "BACKGROUND")
+        background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+        background:SetSize(20 * s, 20 * s)
+        background:SetPoint("CENTER", border, "TOPLEFT", c, -c)
+        -- slimmer rim than the button's: the icon is round-masked, drawn
+        -- ABOVE the rim and wider than its hole, so it covers the rim's
+        -- inner part (MARKER_ICON = icon diameter on the 31px button scale,
+        -- the button's own is 17)
+        local masked = self.CreateMaskTexture ~= nil
+        local d = (masked and MARKER_ICON or 17) * s
+        self.icon = self:CreateTexture(nil, "OVERLAY", nil, 1)
+        self.icon:SetSize(d, d)
+        self.icon:SetPoint("CENTER", border, "TOPLEFT", c, -c)
         self.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        if masked then
+            local mask = self:CreateMaskTexture()
+            mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask",
+                "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            mask:SetAllPoints(self.icon)
+            self.icon:AddMaskTexture(mask)
+        end
     end
     function MarkerPin:OnAcquired(t, x, y)
         self.track = t
@@ -517,7 +555,7 @@ end
 
 local function Active()
     local db = DB()
-    return not ns.isWarlock and db.button and db.shown and SM.Available()
+    return IsHunter() and db.button and db.shown and SM.Available()
 end
 
 local function CreateProvider()
@@ -689,7 +727,7 @@ end
 local function UpdateButton()
     if not button then return end
     local db = DB()
-    button:SetShown(db.button and not ns.isWarlock)
+    button:SetShown(db.button and IsHunter())
     local available = SM.Available()
     button.icon:SetDesaturated(not available)
     button.icon:SetAlpha((available and db.shown) and 1 or 0.5)
@@ -780,7 +818,7 @@ end
 function ns.UpdateSpawnMap() Changed() end
 
 local function Setup()
-    if button or ns.isWarlock then return end
+    if button or not IsHunter() then return end
     if not (WorldMapFrame and WorldMapFrame.GetCanvas and WorldMapFrame.AddDataProvider
         and MapCanvasDataProviderMixin and MapCanvasPinMixin) then return end
     CreateProvider()
@@ -788,7 +826,7 @@ local function Setup()
 end
 
 ns.OnLogin(function()
-    if ns.isWarlock then return end
+    if not IsHunter() then return end
     if WorldMapFrame then
         Setup()
     elseif EventUtil and EventUtil.ContinueOnAddOnLoaded then
